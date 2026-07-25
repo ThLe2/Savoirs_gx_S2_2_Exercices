@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Séquence 2 — Exercice d'entraînement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#16243B; --bleu:#1F4E79; --bleu-clair:#2E75B6; --or:#B08D57;
+  --creme:#F5F2EB; --filet:#e3ddd0; --vert:#2F7A4F; --rouge:#B23B3B; --ambre:#B5852A;
+  --texte:#2b3444; --muted:#6d7686;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--creme);font-family:'Karla',system-ui,sans-serif;color:var(--texte)}
+body{padding:22px 14px 60px;-webkit-user-select:none;-moz-user-select:none;user-select:none}
+.wrap{max-width:840px;margin:0 auto}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 18px rgba(22,36,59,.09)}
+.header{background:var(--navy);padding:26px 30px 22px}
+.tag{display:inline-block;background:rgba(255,255,255,.11);color:#cfd8e6;font-size:11.5px;
+     letter-spacing:.09em;text-transform:uppercase;font-weight:700;padding:6px 12px;border-radius:20px}
+.header h1{font-family:'Fraunces',Georgia,serif;color:#fff;font-size:27px;font-weight:600;margin:14px 0 5px}
+.header p{color:#aab7c9;font-size:14.5px}
+.gold{width:58px;height:3px;background:var(--or);margin-top:16px;border-radius:2px}
+.body{padding:26px 30px 32px}
+.consigne{background:#fdfaf3;border-left:4px solid var(--or);padding:13px 16px;border-radius:0 8px 8px 0;
+          font-size:14.5px;line-height:1.55;margin-bottom:22px}
+.step{border:1px solid var(--filet);border-radius:12px;padding:20px 20px 18px;margin-bottom:20px;background:#fff}
+.step h2{font-family:'Fraunces',Georgia,serif;font-size:19px;color:var(--navy);font-weight:600;margin-bottom:4px}
+.step .hint{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+.badge{float:right;font-size:12px;font-weight:700;color:var(--bleu);background:#eaf1f9;
+       padding:4px 10px;border-radius:20px}
+/* vrai-faux */
+.vf{border-top:1px solid var(--filet);padding:13px 0}
+.vf:first-of-type{border-top:none}
+.vf .q{font-size:14.6px;line-height:1.5;margin-bottom:9px}
+.vf .btns{display:flex;gap:9px}
+.vf button{font-family:inherit;font-size:13.5px;font-weight:700;border:1.6px solid var(--filet);
+           background:#fff;color:var(--texte);padding:7px 20px;border-radius:8px;cursor:pointer;transition:.15s}
+.vf button:hover:not(:disabled){border-color:var(--bleu-clair)}
+.vf button.ok{background:#eaf5ee;border-color:var(--vert);color:var(--vert)}
+.vf button.ko{background:#fbeded;border-color:var(--rouge);color:var(--rouge)}
+.vf button:disabled{cursor:default;opacity:.95}
+.fb{font-size:13.4px;line-height:1.5;margin-top:9px;padding:9px 12px;border-radius:8px;display:none}
+.fb.show{display:block}
+.fb.good{background:#eaf5ee;border-left:3px solid var(--vert)}
+.fb.bad{background:#fbeded;border-left:3px solid var(--rouge)}
+/* tri */
+.pool{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px;min-height:10px}
+.chip{font-size:13.6px;font-weight:600;border:1.6px solid var(--filet);background:#fff;
+      padding:8px 13px;border-radius:9px;cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--bleu-clair)}
+.chip.sel{border-color:var(--bleu);background:#eaf1f9;color:var(--bleu)}
+.chip.placed{cursor:default}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:620px){.cols{grid-template-columns:1fr}}
+.col{border:1.6px dashed var(--filet);border-radius:11px;padding:13px;min-height:120px;background:#fcfbf8;
+     cursor:pointer;transition:.15s}
+.col.active{border-color:var(--bleu-clair);background:#f4f8fd}
+.col h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);
+        font-weight:700;margin-bottom:11px}
+.col .drop{display:flex;flex-direction:column;gap:7px}
+.col .chip.good{border-color:var(--vert);background:#eaf5ee;color:var(--vert)}
+.col .chip.bad{border-color:var(--rouge);background:#fbeded;color:var(--rouge)}
+/* association */
+.pairs{display:grid;grid-template-columns:1fr 1.35fr;gap:12px}
+@media(max-width:620px){.pairs{grid-template-columns:1fr}}
+.plist{display:flex;flex-direction:column;gap:8px}
+.item{border:1.6px solid var(--filet);background:#fff;border-radius:9px;padding:10px 12px;
+      font-size:13.6px;line-height:1.45;cursor:pointer;transition:.15s}
+.item:hover:not(.done){border-color:var(--bleu-clair)}
+.item.sel{border-color:var(--bleu);background:#eaf1f9}
+.item.done{border-color:var(--vert);background:#eaf5ee;color:var(--vert);cursor:default}
+.item.err{border-color:var(--rouge);background:#fbeded;animation:shake .3s}
+.item strong{font-weight:700}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* bilan */
+.actions{text-align:center;margin-top:8px}
+.btn{font-family:inherit;font-size:14.5px;font-weight:700;border:none;border-radius:9px;
+     padding:12px 26px;cursor:pointer;transition:.15s}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:#22354f}
+.bilan{display:none;border-radius:12px;padding:20px;margin-top:6px;text-align:center}
+.bilan.show{display:block}
+.bilan.ok{background:#eaf5ee;border:1.6px solid var(--vert)}
+.bilan.mid{background:#fdf6e8;border:1.6px solid var(--ambre)}
+.bilan h3{font-family:'Fraunces',Georgia,serif;font-size:20px;margin-bottom:7px;color:var(--navy)}
+.bilan p{font-size:14.3px;line-height:1.55;color:var(--texte)}
+.bilan .sc{font-size:30px;font-weight:700;font-family:'Fraunces',Georgia,serif;color:var(--navy);margin-bottom:4px}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:16px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <span class="tag">TMK Performances · Savoirs généraux bancaires / Séquence 2</span>
+      <h1>Exercice d'entraînement</h1>
+      <p>Trois activités · à faire avant le QCM de réactivation</p>
+      <div class="gold"></div>
+    </div>
+    <div class="body">
+      <div class="consigne">
+        <b>🎯 Entraînement :</b> ces trois activités ne sont pas notées et se refont
+        autant de fois que vous le souhaitez. Elles servent à vérifier que les repères
+        de la séquence 1 sont en place <b>avant</b> de passer au QCM.
+      </div>
+
+      <!-- ACTIVITÉ 1 -->
+      <div class="step">
+        <span class="badge" id="b1">0 / 6</span>
+        <h2>1. Vrai ou faux ?</h2>
+        <p class="hint">Répondez d'instinct : chaque affirmation est commentée aussitôt.</p>
+        <div id="vf"></div>
+      </div>
+
+      <!-- ACTIVITÉ 2 -->
+      <div class="step">
+        <span class="badge" id="b2">0 / 6</span>
+        <h2>2. Qui saisir ?</h2>
+        <p class="hint">Cliquez une situation, puis l'institution à saisir.</p>
+        <div class="pool" id="pool"></div>
+        <div class="cols cols3">
+          <div class="col" data-col="0"><h3>ACPR</h3><div class="drop" id="c0"></div></div>
+          <div class="col" data-col="1"><h3>AMF</h3><div class="drop" id="c1"></div></div>
+          <div class="col" data-col="2"><h3>Banque de France</h3><div class="drop" id="c2"></div></div>
+        </div>
+        <div class="fb" id="fb2"></div>
+      </div>
+
+      <!-- ACTIVITÉ 3 -->
+      <div class="step">
+        <span class="badge" id="b3">0 / 8</span>
+        <h2>3. Le vocabulaire du cadre</h2>
+        <p class="hint">Cliquez un terme, puis sa définition.</p>
+        <div class="pairs">
+          <div class="plist" id="termes"></div>
+          <div class="plist" id="defs"></div>
+        </div>
+      </div>
+
+      <div class="bilan" id="bilan"></div>
+      <div class="actions"><button class="btn btn-primary" id="reset">↻ Recommencer l'exercice</button></div>
+    </div>
+    <footer>TMK Performances · Savoirs généraux bancaires · Séquence 2 — exercice d'entraînement</footer>
+  </div>
+</div>
+
+<script>
+/* ── protection copier-coller ─────────────────────────────────────────── */
+["copy","cut","paste","contextmenu","selectstart","dragstart"].forEach(function(ev){
+  document.addEventListener(ev, function(e){ e.preventDefault(); });
+});
+document.addEventListener("keydown", function(e){
+  var k = (e.key || "").toLowerCase();
+  if((e.ctrlKey || e.metaKey) && ["c","x","v","a","s","p","u"].indexOf(k) > -1) e.preventDefault();
+  if(k === "f12") e.preventDefault();
+});
+
+/* ── données ──────────────────────────────────────────────────────────── */
+var VF = [
+  {q:"L'ACPR contrôle les banques, mais les organismes d'assurance relèvent d'une autre autorité.",
+   r:false, e:"L'ACPR supervise les deux. C'est votre autorité autant que celle de votre banquier — sur la solidité comme sur les pratiques commerciales."},
+  {q:"La garantie des dépôts s'apprécie compte par compte : ouvrir plusieurs comptes dans la même banque multiplie la protection.",
+   r:false, e:"Elle s'apprécie par déposant et par établissement. Répartir entre plusieurs banques multiplie la garantie ; entre plusieurs comptes d'une même banque, cela ne change rien."},
+  {q:"Sur un compte joint à deux titulaires, chaque cotitulaire bénéficie de la garantie des dépôts.",
+   r:true, e:"C'est la conséquence du « par déposant » : la protection du compte joint est doublée."},
+  {q:"Le secret bancaire est opposable à l'autorité judiciaire dans le cadre d'une procédure pénale.",
+   r:false, e:"Il cède devant l'autorité judiciaire en matière pénale, l'administration fiscale et les douanes, la Banque de France, l'ACPR et les commissions de surendettement."},
+  {q:"Une banque peut renoncer aux justificatifs d'entrée en relation pour un client fidèle de longue date.",
+   r:false, e:"C'est une obligation légale, pas une exigence commerciale : elle n'est pas négociable, et les informations doivent en plus être tenues à jour."},
+  {q:"Un client peut obtenir l'effacement de la totalité de ses données sur simple demande.",
+   r:false, e:"Le droit à l'effacement s'arrête là où commence une obligation légale de conservation. La bonne réponse n'est pas « c'est impossible » mais « une partie est conservée parce que la loi l'impose »."}
+];
+
+var TRI = [
+  {t:"Un client s'est vu refuser l'ouverture d'un compte", c:2},
+  {t:"Une inscription au FICP semble erronée", c:2},
+  {t:"L'information donnée sur un fonds d'investissement était trompeuse", c:1},
+  {t:"Une société de gestion n'a pas respecté ses obligations", c:1},
+  {t:"Un contrat d'assurance a été commercialisé sans information suffisante", c:0},
+  {t:"Une banque ne traite pas les réclamations de sa clientèle", c:0}
+];
+
+var PAIRS = [
+  {t:"ACPR", d:"Délivre les agréments et contrôle banques et assurances, sur leur solidité comme sur leurs pratiques commerciales."},
+  {t:"AMF", d:"Régulateur des marchés financiers : agrée les sociétés de gestion et contrôle l'information donnée aux investisseurs."},
+  {t:"Banque de France", d:"Tient les grands fichiers, organise le droit au compte et abrite les commissions de surendettement."},
+  {t:"BCE", d:"Conduit la politique monétaire et fixe les taux directeurs, qui se répercutent sur le crédit et l'épargne."},
+  {t:"Fonds propres", d:"Capital que l'établissement doit immobiliser en proportion du risque pris sur chaque crédit accordé."},
+  {t:"Garantie des dépôts", d:"Mécanisme obligatoire couvrant 100 000 € par déposant et par établissement."},
+  {t:"Secret bancaire", d:"Obligation qui protège le client — il peut y renoncer — et qui cède devant certaines autorités limitativement prévues."},
+  {t:"Ratio de solvabilité", d:"Rapport entre les fonds propres d'une banque et les risques qu'elle porte à son bilan."}
+];
+
+/* ── état ─────────────────────────────────────────────────────────────── */
+var st = {vf:0, vfDone:0, tri:0, triDone:0, pair:0, sel:null, selChip:null};
+
+function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+
+/* ── activité 1 ───────────────────────────────────────────────────────── */
+function buildVF(){
+  var box = document.getElementById("vf"); box.innerHTML = "";
+  VF.forEach(function(o, i){
+    var d = document.createElement("div"); d.className = "vf";
+    d.innerHTML = '<div class="q">' + (i+1) + '. ' + o.q + '</div>' +
+      '<div class="btns"><button data-v="1">Vrai</button><button data-v="0">Faux</button></div>' +
+      '<div class="fb" id="fbvf' + i + '"></div>';
+    box.appendChild(d);
+    d.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var rep = b.dataset.v === "1", bon = rep === o.r;
+        d.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add(bon ? "ok" : "ko");
+        if(!bon) d.querySelector('button[data-v="' + (o.r ? 1 : 0) + '"]').classList.add("ok");
+        var f = document.getElementById("fbvf" + i);
+        f.className = "fb show " + (bon ? "good" : "bad");
+        f.innerHTML = "<b>" + (bon ? "Exact." : (o.r ? "C'était vrai." : "C'était faux.")) + "</b> " + o.e;
+        if(bon) st.vf++;
+        st.vfDone++;
+        document.getElementById("b1").textContent = st.vf + " / 6";
+        checkFin();
+      });
+    });
+  });
+}
+
+/* ── activité 2 ───────────────────────────────────────────────────────── */
+function buildTri(){
+  var pool = document.getElementById("pool");
+  pool.innerHTML = ""; for(var ci=0; ci<3; ci++) document.getElementById("c"+ci).innerHTML = "";
+  document.getElementById("fb2").className = "fb";
+  shuffle(TRI).forEach(function(o){
+    var c = document.createElement("div"); c.className = "chip"; c.textContent = o.t;
+    c.dataset.c = o.c;
+    c.addEventListener("click", function(){
+      if(c.classList.contains("placed")) return;
+      if(st.selChip) st.selChip.classList.remove("sel");
+      if(st.selChip === c){ st.selChip = null; setCols(false); return; }
+      st.selChip = c; c.classList.add("sel"); setCols(true);
+    });
+    pool.appendChild(c);
+  });
+  document.querySelectorAll(".col").forEach(function(col){
+    col.onclick = function(){
+      if(!st.selChip) return;
+      var chip = st.selChip, bon = chip.dataset.c === col.dataset.col;
+      chip.classList.remove("sel"); chip.classList.add("placed", bon ? "good" : "bad");
+      col.querySelector(".drop").appendChild(chip);
+      st.selChip = null; setCols(false);
+      if(bon) st.tri++;
+      st.triDone++;
+      document.getElementById("b2").textContent = st.tri + " / 6";
+      if(st.triDone === TRI.length){
+        var f = document.getElementById("fb2");
+        f.className = "fb show " + (st.tri === 6 ? "good" : "bad");
+        f.innerHTML = st.tri === 6
+          ? "<b>Parfait.</b> Établissement (banque ou assurance) → ACPR. Placement ou information financière → AMF. Accès au compte, fichage, surendettement → Banque de France."
+          : "<b>À revoir.</b> Retenez les trois portes : le comportement d'un établissement relève de l'ACPR, l'information sur un produit financier de l'AMF, et tout ce qui touche à l'accès au compte ou au fichage de la Banque de France.";
+      }
+      checkFin();
+    };
+  });
+}
+function setCols(on){ document.querySelectorAll(".col").forEach(function(c){ c.classList.toggle("active", on); }); }
+
+/* ── activité 3 ───────────────────────────────────────────────────────── */
+function buildPairs(){
+  var lt = document.getElementById("termes"), ld = document.getElementById("defs");
+  lt.innerHTML = ""; ld.innerHTML = ""; st.sel = null;
+  shuffle(PAIRS).forEach(function(o){
+    var e = document.createElement("div"); e.className = "item";
+    e.innerHTML = "<strong>" + o.t + "</strong>"; e.dataset.k = o.t;
+    e.addEventListener("click", function(){
+      if(e.classList.contains("done")) return;
+      if(st.sel) st.sel.classList.remove("sel");
+      if(st.sel === e){ st.sel = null; return; }
+      st.sel = e; e.classList.add("sel");
+    });
+    lt.appendChild(e);
+  });
+  shuffle(PAIRS).forEach(function(o){
+    var e = document.createElement("div"); e.className = "item";
+    e.textContent = o.d; e.dataset.k = o.t;
+    e.addEventListener("click", function(){
+      if(e.classList.contains("done") || !st.sel) return;
+      if(st.sel.dataset.k === e.dataset.k){
+        st.sel.classList.remove("sel"); st.sel.classList.add("done"); e.classList.add("done");
+        st.sel = null; st.pair++;
+        document.getElementById("b3").textContent = st.pair + " / 8";
+        checkFin();
+      } else {
+        e.classList.add("err");
+        setTimeout(function(){ e.classList.remove("err"); }, 320);
+      }
+    });
+    ld.appendChild(e);
+  });
+}
+
+/* ── bilan ────────────────────────────────────────────────────────────── */
+function checkFin(){
+  if(st.vfDone < VF.length || st.triDone < TRI.length || st.pair < PAIRS.length) return;
+  var total = st.vf + st.tri + st.pair, max = 20;
+  var b = document.getElementById("bilan");
+  b.className = "bilan show " + (total >= 17 ? "ok" : "mid");
+  b.innerHTML = '<div class="sc">' + total + " / " + max + "</div><h3>" +
+    (total >= 17 ? "Les repères sont en place" : "Encore un passage") + "</h3><p>" +
+    (total >= 17
+      ? "Vous pouvez passer au QCM de réactivation de la séquence 2."
+      : "Reprenez les fiches mémo 2A et 2B, puis refaites cet exercice avant d'aborder le QCM.") +
+    "</p>";
+  b.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function initAll(){
+  st = {vf:0, vfDone:0, tri:0, triDone:0, pair:0, sel:null, selChip:null};
+  document.getElementById("b1").textContent = "0 / 6";
+  document.getElementById("b2").textContent = "0 / 6";
+  document.getElementById("b3").textContent = "0 / 8";
+  document.getElementById("bilan").className = "bilan";
+  buildVF(); buildTri(); buildPairs();
+}
+document.getElementById("reset").addEventListener("click", function(){
+  initAll(); window.scrollTo({top:0, behavior:"smooth"});
+});
+initAll();
+</script>
+</body>
+</html>
